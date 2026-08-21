@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Asistencia Escolar</title>
+<style>
+  :root{
+    --navy:#16233F;
+    --navy-light:#233657;
+    --navy-lighter:#2E4571;
+    --gold:#C9A227;
+    --gold-light:#E4C55C;
+    --bg:#F3F4F7;
+    --card:#FFFFFF;
+    --text:#1B2432;
+    --muted:#6B7280;
+    --border:#E3E6EB;
+    --success:#1E8E5A;
+    --success-bg:#E5F5EC;
+    --warning:#B5760F;
+    --warning-bg:#FBF0DC;
+    --danger:#C23B3B;
+    --danger-bg:#FBEAEA;
+    --justified:#3457A6;
+    --justified-bg:#E7EDF9;
+    --justified2:#7A4FB5;
+    --justified2-bg:#F0E9FA;
+    --radius:10px;
+    --shadow:0 1px 3px rgba(22,35,63,0.08), 0 1px 2px rgba(22,35,63,0.06);
+    --shadow-lg:0 10px 30px rgba(22,35,63,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:Georgia,"Times New Roman",serif;
+    margin:0 0 4px 0;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+  .app{display:flex;min-height:100vh;}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:232px;
+    flex-shrink:0;
+    background:linear-gradient(180deg,var(--navy) 0%, #101A30 100%);
+    color:#EAEDF4;
+    display:flex;
+    flex-direction:column;
+    padding:22px 14px;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:6px 8px 22px 8px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    margin-bottom:18px;
+  }
+  .crest{
+    width:38px;height:38px;flex-shrink:0;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, var(--gold-light), var(--gold) 60%, #8f741a 100%);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,0.35);
+  }
+  .crest svg{width:20px;height:20px;}
+  .brand-text{line-height:1.15;}
+  .brand-text .name{font-family:Georgia,serif;font-size:15px;font-weight:700;color:#fff;}
+  .brand-text .sub{font-size:11px;color:#9FB0CC;letter-spacing:0.4px;text-transform:uppercase;}
+
+  .nav{display:flex;flex-direction:column;gap:3px;flex:1;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;
+    border-radius:8px;
+    color:#C7D2E6;
+    cursor:pointer;
+    font-size:14px;
+    border-left:3px solid transparent;
+    transition:background .15s ease, color .15s ease;
+    user-select:none;
+  }
+  .nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:0.85;}
+  .nav-item:hover{background:rgba(255,255,255,0.06);color:#fff;}
+  .nav-item.active{
+    background:rgba(201,162,39,0.14);
+    color:#fff;
+    border-left:3px solid var(--gold);
+  }
+  .sidebar-footer{
+    font-size:11px;
+    color:#7C8BAA;
+    padding:10px 8px 0 8px;
+    border-top:1px solid rgba(255,255,255,0.08);
+    margin-top:10px;
+  }
+
+  /* MAIN */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    padding:14px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;top:0;z-index:5;
+  }
+  .topbar h1{font-size:19px;color:var(--navy);}
+  .topbar .school-name{font-size:12px;color:var(--muted);}
+  .clock{
+    text-align:right;font-size:13px;color:var(--muted);
+  }
+  .clock .time{font-family:Georgia,serif;font-size:18px;color:var(--navy);font-weight:700;}
+
+  .view{display:none;padding:24px 28px 60px 28px;}
+  .view.active{display:block;}
+
+  /* GRID / CARDS */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px;}
+  .stat-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px 18px;box-shadow:var(--shadow);
+  }
+  .stat-card .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+  .stat-card .value{font-family:Georgia,serif;font-size:28px;font-weight:700;color:var(--navy);margin-top:4px;}
+  .stat-card.accent-success .value{color:var(--success);}
+  .stat-card.accent-warning .value{color:var(--warning);}
+  .stat-card.accent-danger .value{color:var(--danger);}
+  .stat-card.accent-gold .value{color:#9c7d16;}
+
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);margin-bottom:20px;
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .card-head h3{font-size:16px;color:var(--navy);}
+  .muted{color:var(--muted);font-size:13px;}
+
+  /* FORMS */
+  .form-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+  .form-group{display:flex;flex-direction:column;gap:5px;min-width:140px;}
+  .form-group.grow{flex:1;}
+  label{font-size:12px;color:var(--muted);font-weight:600;}
+  input[type=text], input[type=date], input[type=time], input[type=number], select, input[type=search]{
+    padding:9px 11px;border:1px solid var(--border);border-radius:7px;
+    font-size:14px;background:#fff;color:var(--text);
+    outline:none;transition:border-color .15s;
+  }
+  input:focus, select:focus{border-color:var(--navy-lighter);box-shadow:0 0 0 3px rgba(46,69,113,0.12);}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:9px 16px;border-radius:7px;border:1px solid transparent;
+    font-size:13.5px;font-weight:600;cursor:pointer;
+    transition:filter .15s, background .15s;white-space:nowrap;
+  }
+  .btn-primary{background:var(--navy);color:#fff;}
+  .btn-primary:hover{filter:brightness(1.15);}
+  .btn-gold{background:var(--gold);color:#2b2205;}
+  .btn-gold:hover{filter:brightness(1.08);}
+  .btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--border);}
+  .btn-ghost:hover{background:#F0F2F6;}
+  .btn-danger{background:#fff;color:var(--danger);border:1px solid #F0C6C6;}
+  .btn-danger:hover{background:var(--danger-bg);}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:6px;}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:0.4px;
+    color:var(--muted);border-bottom:2px solid var(--border);padding:8px 10px;
+    background:#FAFBFC;
+  }
+  tbody td{padding:9px 10px;border-bottom:1px solid var(--border);}
+  tbody tr:hover{background:#F7F9FC;}
+  .table-wrap{overflow-x:auto;}
+  .empty-row td{text-align:center;color:var(--muted);padding:28px;font-style:italic;}
+
+  /* BADGES */
+  .badge{
+    display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;
+    letter-spacing:0.2px;
+  }
+  .badge-Asistencia{background:var(--success-bg);color:var(--success);}
+  .badge-Tardanza{background:var(--warning-bg);color:var(--warning);}
+  .badge-Falta{background:var(--danger-bg);color:var(--danger);}
+  .badge-FaltaJustificada{background:var(--justified-bg);color:var(--justified);}
+  .badge-TardanzaJustificada{background:var(--justified2-bg);color:var(--justified2);}
+  .badge-Sinregistrar{background:#EEF0F3;color:var(--muted);}
+
+  /* QR VIEW */
+  .qr-panel{
+    display:flex;flex-direction:column;align-items:center;
+    padding:40px 20px;background:linear-gradient(180deg,#101A30 0%, var(--navy) 100%);
+    border-radius:var(--radius);color:#fff;position:relative;overflow:hidden;
+  }
+  .scan-frame{
+    width:180px;height:180px;border:2px solid var(--gold);border-radius:14px;position:relative;
+    margin-bottom:22px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,0.03);
+  }
+  .scan-frame::before,.scan-frame::after{content:"";position:absolute;width:26px;height:26px;border-color:var(--gold-light);}
+  .scan-line{
+    position:absolute;left:8px;right:8px;height:2px;background:linear-gradient(90deg,transparent, var(--gold-light), transparent);
+    animation:scan 2.1s ease-in-out infinite;
+  }
+  @keyframes scan{
+    0%{top:10px;} 50%{top:165px;} 100%{top:10px;}
+  }
+  .qr-icon{width:70px;height:70px;opacity:0.55;}
+  .qr-input-wrap{width:100%;max-width:420px;}
+  .qr-input-wrap input{
+    width:100%;text-align:center;font-size:18px;padding:14px;border-radius:9px;
+    border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;
+  }
+  .qr-input-wrap input::placeholder{color:#B8C3D9;}
+  .qr-input-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,0.25);}
+  .qr-hint{font-size:12px;color:#9FB0CC;margin-top:10px;text-align:center;}
+  .scan-flash{
+    margin-top:18px;padding:14px 20px;border-radius:9px;width:100%;max-width:420px;
+    text-align:center;font-weight:700;font-size:15px;display:none;
+  }
+  .scan-flash.show{display:block;animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(0.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .flash-ok{background:var(--success-bg);color:var(--success);}
+  .flash-warn{background:var(--warning-bg);color:var(--warning);}
+  .flash-err{background:var(--danger-bg);color:var(--danger);}
+
+  /* TOAST */
+  #toast-container{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:999;}
+  .toast{
+    background:var(--navy);color:#fff;padding:11px 16px;border-radius:8px;font-size:13.5px;
+    box-shadow:var(--shadow-lg);min-width:220px;animation:slidein .2s ease;
+  }
+  .toast.err{background:var(--danger);}
+  .toast.ok{background:var(--success);}
+  @keyframes slidein{from{transform:translateX(20px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+  /* MISC */
+  .pill-group{display:flex;gap:6px;flex-wrap:wrap;}
+  .pill{
+    padding:6px 12px;border-radius:20px;border:1px solid var(--border);font-size:12.5px;
+    cursor:pointer;background:#fff;color:var(--text);font-weight:600;
+  }
+  .pill.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .divider{height:1px;background:var(--border);margin:18px 0;}
+  .flex-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .section-title{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+  .section-title .eyebrow{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+  select[multiple]{min-height:80px;}
+  .inline-actions{display:flex;gap:6px;}
+  .status-select{min-width:170px;}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;}
+  .bar-label{width:130px;flex-shrink:0;color:var(--muted);}
+  .bar-track{flex:1;height:10px;background:#EEF0F3;border-radius:6px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:6px;background:var(--navy);}
+  .bar-value{width:42px;text-align:right;font-weight:700;color:var(--navy);font-size:12.5px;}
+  .checkbox-row{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);}
+  code.tag{background:#EEF0F3;padding:2px 6px;border-radius:5px;font-size:12px;}
+
+  /* QR CONTROLS (cámara / archivo) */
+  .qr-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:14px;}
+  .qr-select{
+    padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,0.25);
+    background:rgba(255,255,255,0.08);color:#fff;font-size:12.5px;max-width:220px;
+  }
+  .qr-select option{color:#1B2432;}
+  .qr-file-label{
+    font-size:12px;color:#B8C3D9;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  }
+  .qr-file-label input[type=file]{
+    font-size:12px;color:#EAEDF4;max-width:220px;
+  }
+  #qrReaderRegion{width:176px;height:176px;overflow:hidden;border-radius:10px;}
+  #qrReaderRegion video{width:100% !important;height:100% !important;object-fit:cover;border-radius:10px;}
+
+  /* MODAL QR ESTUDIANTE */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(16,26,48,0.6);
+    align-items:center;justify-content:center;z-index:200;padding:20px;
+  }
+  .modal-box{
+    background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);
+    width:100%;max-width:320px;padding:20px;text-align:center;
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;}
+  .modal-head h3{font-size:15px;color:var(--navy);text-align:left;}
+  .modal-body canvas{max-width:100%;border:1px solid var(--border);border-radius:8px;padding:8px;}
+  .modal-actions{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap;}
+
+  @media(max-width:880px){
+    .sidebar{width:70px;}
+    .brand-text, .nav-item span.label{display:none;}
+    .nav-item{justify-content:center;}
+    .brand{justify-content:center;}
+    .view{padding:18px 14px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="crest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#16233F" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5Z" stroke-linejoin="round"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="name" id="brandSchoolName">Institución Educativa</div>
+        <div class="sub">Asistencia Escolar</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="label">Panel</span></div>
+      <div class="nav-item" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M15.5 14.2c2.6.4 4.5 2.5 4.5 5.3"/></svg><span class="label">Estudiantes</span></div>
+      <div class="nav-item" data-view="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m8 14 2.5 2.5L16 11"/></svg><span class="label">Registrar</span></div>
+      <div class="nav-item" data-view="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2v2"/></svg><span class="label">Escanear QR</span></div>
+      <div class="nav-item" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a1 1 0 0 1 1-1h9l6 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M14 4v5a1 1 0 0 0 1 1h5"/><path d="M8 13h8M8 16.5h8M8 9.5h3"/></svg><span class="label">Reportes</span></div>
+      <div class="nav-item" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.63 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.63 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.63a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.63a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.37 9c.11.35.57 1.04 1.56 1.04H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15Z"/></svg><span class="label">Configuración</span></div>
+    </nav>
+    <div class="sidebar-footer">Datos guardados localmente en este navegador (localStorage). Funciona sin conexión a internet.</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Panel General</h1>
+        <div class="school-name" id="topSchoolName">Institución Educativa</div>
+      </div>
+      <div class="clock">
+        <div class="time" id="clockTime">--:--:--</div>
+        <div id="clockDate">-</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="section-title"><span class="eyebrow">Hoy</span></div>
+      <div class="stat-grid" id="dashStats"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Asistencia por grado y sección — hoy</h3>
+          <span class="muted" id="dashDateLabel"></span>
+        </div>
+        <div id="dashBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Últimos registros</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Hora</th><th>Estudiante</th><th>Grado</th><th>Estado</th><th>Método</th></tr></thead>
+            <tbody id="dashRecent"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTUDIANTES -->
+    <section id="view-students" class="view">
+      <div class="card">
+        <div class="card-head"><h3 id="studentFormTitle">Agregar estudiante</h3></div>
+        <div class="form-row">
+          <div class="form-group grow">
+            <label>Nombre completo</label>
+            <input type="text" id="stName" placeholder="Ej. García Ríos, Ana">
+          </div>
+          <div class="form-group">
+            <label>Código / carnet</label>
+            <input type="text" id="stCode" placeholder="Ej. 1A-001">
+          </div>
+          <div class="form-group">
+            <label>Grado</label>
+            <select id="stGrade">
+              <option value="1°">1°</option><option value="2°">2°</option><option value="3°">3°</option><option value="4°">4°</option><option value="5°">5°</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sección</label>
+            <select id="stSection">
+              <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <button class="btn btn-ghost" id="btnGenCode" type="button">Generar código</button>
+          </div>
+          <div class="form-group">
+            <button class="btn btn-primary" id="btnSaveStudent" type="button">Guardar estudiante</button>
+          </div>
+          <div class="form-group" id="cancelEditWrap" style="display:none;">
+            <button class="btn btn-ghost" id="btnCancelEdit" type="button">Cancelar edición</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Lista de estudiantes</h3>
+          <div class="form-row" style="margin:0;">
+            <input type="search" id="stSearch" placeholder="Buscar por nombre o código...">
+            <select id="stFilterGrade"><option value="">Todos los grados</option><option>1°</option><option>2°</option><option>3°</option><option>4°</option><option>5°</option></select>
+            <select id="stFilterSection"><option value="">Todas las secciones</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+            <button class="btn btn-gold" id="btnPrintAllQr" type="button">Imprimir credenciales QR</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Código</th><th>Nombre</th><th>Grado</th><th>Sección</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="studentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTRAR ASISTENCIA -->
+    <section id="view-attendance" class="view">
+      <div class="card">
+        <div class="card-head"><h3>Registro manual por sección</h3></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="attDate">
+          </div>
+          <div class="form-group">
+            <label>Grado</label>
+            <select id="attGrade"><option value="1°">1°</option><option value="2°">2°</option><option value="3°">3°</option><option value="4°">4°</option><option value="5°">5°</option></select>
+          </div>
+          <div class="form-group">
+            <label>Sección</label>
+            <select id="attSection"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+          </div>
+          <div class="form-group">
+            <button class="btn btn-primary" id="btnLoadAtt" type="button">Cargar estudiantes</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="attListCard" style="display:none;">
+        <div class="card-head">
+          <h3 id="attListTitle">Lista</h3>
+          <div class="inline-actions">
+            <button class="btn btn-sm btn-ghost" id="btnMarkAllPresent" type="button">Marcar todos: Asistencia</button>
+            <button class="btn btn-sm btn-ghost" id="btnMarkAllAbsent" type="button">Marcar todos: Falta</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Código</th><th>Nombre</th><th>Hora</th><th>Estado</th></tr></thead>
+            <tbody id="attTable"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" id="btnSaveAtt" type="button">Guardar asistencia del día</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR -->
+    <section id="view-qr" class="view">
+      <div class="card">
+        <div class="qr-panel">
+          <div class="scan-frame">
+            <div class="scan-line"></div>
+            <svg class="qr-icon" id="qrIdleIcon" viewBox="0 0 24 24" fill="none" stroke="#C9A227" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3"/><rect x="19" y="14" width="2" height="2"/><rect x="14" y="19" width="2" height="2"/><rect x="18" y="18" width="3" height="3"/></svg>
+            <div id="qrReaderRegion" style="display:none;"></div>
+          </div>
+
+          <div class="qr-controls">
+            <select id="qrCameraSelect" class="qr-select"><option value="">Cargando cámaras...</option></select>
+            <button class="btn btn-gold btn-sm" id="btnStartScan" type="button">Iniciar cámara</button>
+            <button class="btn btn-ghost btn-sm" id="btnStopScan" type="button" disabled>Detener cámara</button>
+          </div>
+          <div class="qr-controls">
+            <label class="qr-file-label">O sube una imagen del QR:
+              <input type="file" id="qrFileInput" accept="image/*">
+            </label>
+          </div>
+          <div id="qrFileReaderRegion" style="display:none;"></div>
+
+          <div class="qr-input-wrap">
+            <input type="text" id="qrInput" placeholder="O escribe/escanea con lector USB el código del estudiante y presiona Enter" autocomplete="off">
+          </div>
+          <div class="qr-hint">Hora de entrada configurada: <b id="qrEntryTimeLabel">07:00</b> · Tolerancia: <b id="qrToleranceLabel">15</b> min</div>
+          <div class="scan-flash" id="scanFlash"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Registros del escaneo — hoy</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Hora</th><th>Código</th><th>Nombre</th><th>Grado</th><th>Estado</th></tr></thead>
+            <tbody id="qrLogTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section id="view-reports" class="view">
+      <div class="card">
+        <div class="card-head"><h3>Filtros del reporte</h3></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Desde</label>
+            <input type="date" id="repFrom">
+          </div>
+          <div class="form-group">
+            <label>Hasta</label>
+            <input type="date" id="repTo">
+          </div>
+          <div class="form-group">
+            <label>Grado</label>
+            <select id="repGrade"><option value="">Todos</option><option>1°</option><option>2°</option><option>3°</option><option>4°</option><option>5°</option></select>
+          </div>
+          <div class="form-group">
+            <label>Sección</label>
+            <select id="repSection"><option value="">Todas</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+          </div>
+          <div class="form-group">
+            <label>Estado</label>
+            <select id="repStatus">
+              <option value="">Todos</option>
+              <option value="Asistencia">Asistencia</option>
+              <option value="Tardanza">Tardanza</option>
+              <option value="Falta">Falta</option>
+              <option value="Falta Justificada">Falta Justificada</option>
+              <option value="Tardanza Justificada">Tardanza Justificada</option>
+            </select>
+          </div>
+          <div class="form-group grow">
+            <label>Buscar estudiante</label>
+            <input type="search" id="repSearch" placeholder="Nombre o código">
+          </div>
+          <div class="form-group">
+            <button class="btn btn-primary" id="btnRunReport" type="button">Generar reporte</button>
+          </div>
+          <div class="form-group">
+            <button class="btn btn-gold" id="btnExportCsv" type="button">Exportar CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="repStats"></div>
+
+      <div class="card">
+        <div class="card-head"><h3>Resultados</h3><span class="muted" id="repCount"></span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Hora</th><th>Código</th><th>Nombre</th><th>Grado</th><th>Sección</th><th>Estado</th><th>Método</th></tr></thead>
+            <tbody id="repTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-head"><h3>Datos generales</h3></div>
+        <div class="form-row">
+          <div class="form-group grow">
+            <label>Nombre de la institución</label>
+            <input type="text" id="cfgSchoolName">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Horario de ingreso</h3></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hora de entrada</label>
+            <input type="time" id="cfgEntryTime">
+          </div>
+          <div class="form-group">
+            <label>Tolerancia (minutos)</label>
+            <input type="number" id="cfgTolerance" min="0" max="120">
+          </div>
+          <div class="form-group">
+            <button class="btn btn-primary" id="btnSaveSettings" type="button">Guardar configuración</button>
+          </div>
+        </div>
+        <p class="muted">En el escaneo QR: si el estudiante marca hasta la hora de entrada + tolerancia, se registra como <b>Asistencia</b>; después de ese margen se registra como <b>Tardanza</b>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Gestión de datos</h3></div>
+        <div class="form-row">
+          <button class="btn btn-ghost" id="btnBackup" type="button">Descargar respaldo (JSON)</button>
+          <div class="form-group">
+            <label>Restaurar respaldo</label>
+            <input type="file" id="fileRestore" accept="application/json">
+          </div>
+          <button class="btn btn-danger" id="btnClearAll" type="button">Borrar todos los datos</button>
+        </div>
+        <p class="muted">Los datos se guardan automáticamente en este navegador (localStorage) y persisten al cerrar la página. Usa el respaldo para transferirlos a otro equipo.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- Modal: QR individual de un estudiante -->
+<div class="modal-overlay" id="qrModalOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="qrModalName">—</h3>
+      <button class="btn btn-sm btn-ghost" id="btnCloseQrModal" type="button">Cerrar ✕</button>
+    </div>
+    <div class="modal-body">
+      <canvas id="qrModalCanvas"></canvas>
+      <div class="muted" id="qrModalCode" style="margin-top:8px;"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-sm" id="btnDownloadQr" type="button">Descargar PNG</button>
+      <button class="btn btn-ghost btn-sm" id="btnPrintQr" type="button">Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lectura de QR por cámara/imagen (CDN, solo para la vista "Escanear QR") -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<!-- Generador de códigos QR 100% local (sin CDN, sin conexión a internet).
+     Implementación propia del estándar ISO/IEC 18004 (modo Byte, versiones 1-40,
+     Reed-Solomon GF(256), enmascarado óptimo con las 8 máscaras estándar).
+     Expone window.LocalQR.toCanvas(canvas, texto, opciones, callback) -->
+<script>
+(function (global) {
+  "use strict";
+
+  var EC_TABLE = [
+    { L: [7, 1],   M: [10, 1],  Q: [13, 1],  H: [17, 1] },
+    { L: [10, 1],  M: [16, 1],  Q: [22, 1],  H: [28, 1] },
+    { L: [15, 1],  M: [26, 1],  Q: [18, 2],  H: [22, 2] },
+    { L: [20, 1],  M: [18, 2],  Q: [26, 2],  H: [16, 4] },
+    { L: [26, 1],  M: [24, 2],  Q: [18, 4],  H: [22, 4] },
+    { L: [18, 2],  M: [16, 4],  Q: [24, 4],  H: [28, 4] },
+    { L: [20, 2],  M: [18, 4],  Q: [18, 6],  H: [26, 5] },
+    { L: [24, 2],  M: [22, 4],  Q: [22, 6],  H: [26, 6] },
+    { L: [30, 2],  M: [22, 5],  Q: [20, 8],  H: [24, 8] },
+    { L: [18, 4],  M: [26, 5],  Q: [24, 8],  H: [28, 8] },
+    { L: [20, 4],  M: [30, 5],  Q: [28, 8],  H: [24, 11] },
+    { L: [24, 4],  M: [22, 8],  Q: [26, 10], H: [28, 11] },
+    { L: [26, 4],  M: [22, 9],  Q: [24, 12], H: [22, 16] },
+    { L: [30, 4],  M: [24, 9],  Q: [20, 16], H: [24, 16] },
+    { L: [22, 6],  M: [24, 10], Q: [30, 12], H: [24, 18] },
+    { L: [24, 6],  M: [28, 10], Q: [24, 17], H: [30, 16] },
+    { L: [28, 6],  M: [28, 11], Q: [28, 16], H: [28, 19] },
+    { L: [30, 6],  M: [26, 13], Q: [28, 18], H: [28, 21] },
+    { L: [28, 7],  M: [26, 14], Q: [26, 21], H: [26, 25] },
+    { L: [28, 8],  M: [26, 16], Q: [30, 20], H: [28, 25] },
+    { L: [28, 8],  M: [26, 17], Q: [28, 23], H: [30, 25] },
+    { L: [28, 9],  M: [28, 17], Q: [30, 23], H: [24, 34] },
+    { L: [30, 9],  M: [28, 18], Q: [30, 25], H: [30, 30] },
+    { L: [30, 10], M: [28, 20], Q: [30, 27], H: [30, 32] },
+    { L: [26, 12], M: [28, 21], Q: [30, 29], H: [30, 35] },
+    { L: [28, 12], M: [28, 23], Q: [28, 34], H: [30, 37] },
+    { L: [30, 12], M: [28, 25], Q: [30, 34], H: [30, 40] },
+    { L: [30, 13], M: [28, 26], Q: [30, 35], H: [30, 42] },
+    { L: [30, 14], M: [28, 28], Q: [30, 38], H: [30, 45] },
+    { L: [30, 15], M: [28, 29], Q: [30, 40], H: [30, 48] },
+    { L: [30, 16], M: [28, 31], Q: [30, 43], H: [30, 51] },
+    { L: [30, 17], M: [28, 33], Q: [30, 45], H: [30, 54] },
+    { L: [30, 18], M: [28, 35], Q: [30, 48], H: [30, 57] },
+    { L: [30, 19], M: [28, 37], Q: [30, 51], H: [30, 60] },
+    { L: [30, 19], M: [28, 38], Q: [30, 53], H: [30, 63] },
+    { L: [30, 20], M: [28, 40], Q: [30, 56], H: [30, 66] },
+    { L: [30, 21], M: [28, 43], Q: [30, 59], H: [30, 70] },
+    { L: [30, 22], M: [28, 45], Q: [30, 62], H: [30, 74] },
+    { L: [30, 24], M: [28, 47], Q: [30, 65], H: [30, 77] },
+    { L: [30, 25], M: [28, 49], Q: [30, 68], H: [30, 81] }
+  ];
+
+  function availableModules(version) {
+    if (version === 1) return 21 * 21 - 3 * 8 * 8 - 2 * 15 - 1 - 2 * 5;
+    var n = Math.floor(version / 7) + 2;
+    return Math.pow(version * 4 + 17, 2)
+      - 3 * 8 * 8
+      - (n * n - 3) * 5 * 5
+      - 2 * (version * 4 + 1)
+      + (n - 2) * 5 * 2
+      - 2 * 15
+      - 1
+      - (version > 6 ? 2 * 3 * 6 : 0);
+  }
+  function totalCodewords(version) { return Math.floor(availableModules(version) / 8); }
+  function alignmentTracks(version) {
+    if (version === 1) return [];
+    var intervals = Math.floor(version / 7) + 1;
+    var distance = 4 * version + 4;
+    var step = Math.ceil(distance / intervals / 2) * 2;
+    var out = [6];
+    for (var i = 0; i < intervals; i++) out.push(distance + 6 - (intervals - 1 - i) * step);
+    return out;
+  }
+
+  var GF_EXP = new Uint8Array(512);
+  var GF_LOG = new Uint8Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      GF_EXP[i] = x; GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+  })();
+  function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+
+  function rsGeneratorPoly(degree) {
+    var poly = [1];
+    for (var i = 0; i < degree; i++) {
+      var next = new Array(poly.length + 1).fill(0);
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= gfMul(poly[j], GF_EXP[i]);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+  function rsRemainder(dataBytes, ecCount) {
+    var generator = rsGeneratorPoly(ecCount);
+    var buf = new Uint8Array(dataBytes.length + ecCount);
+    buf.set(dataBytes, 0);
+    for (var i = 0; i < dataBytes.length; i++) {
+      var coef = buf[i];
+      if (coef !== 0) for (var j = 0; j < generator.length; j++) buf[i + j] ^= gfMul(generator[j], coef);
+    }
+    return buf.slice(dataBytes.length);
+  }
+
+  function BitBuffer() { this.bits = []; }
+  BitBuffer.prototype.push = function (val, len) {
+    for (var i = len - 1; i >= 0; i--) this.bits.push((val >>> i) & 1);
+  };
+
+  function charCountBits(version) { return version <= 9 ? 8 : 16; }
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== "undefined") return Array.from(new TextEncoder().encode(str));
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.codePointAt(i);
+      if (code > 0xffff) i++;
+      if (code < 0x80) out.push(code);
+      else if (code < 0x800) out.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      else if (code < 0x10000) out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      else out.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 0x3f), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+    }
+    return out;
+  }
+
+  function chooseVersion(byteLen, minLevel) {
+    var levels = ["L", "M", "Q", "H"];
+    var order = minLevel ? levels.slice(levels.indexOf(minLevel)) : levels;
+    for (var v = 1; v <= 40; v++) {
+      var lenBits = charCountBits(v);
+      for (var li = 0; li < order.length; li++) {
+        var level = order[li];
+        var row = EC_TABLE[v - 1][level];
+        var data = totalCodewords(v) - row[0] * row[1];
+        var availBits = data * 8 - 4 - lenBits;
+        if (availBits < 0) continue;
+        if (Math.floor(availBits / 8) >= byteLen) return { version: v, level: level };
+      }
+    }
+    return null;
+  }
+
+  function buildCodewords(bytes, version, level) {
+    var lenBits = charCountBits(version);
+    var row = EC_TABLE[version - 1][level];
+    var ecPerBlock = row[0], blocks = row[1];
+    var dataTotal = totalCodewords(version) - ecPerBlock * blocks;
+
+    var bb = new BitBuffer();
+    bb.push(0x4, 4);
+    bb.push(bytes.length, lenBits);
+    for (var i = 0; i < bytes.length; i++) bb.push(bytes[i], 8);
+
+    var capacityBits = dataTotal * 8;
+    var termLen = Math.min(4, capacityBits - bb.bits.length);
+    if (termLen > 0) bb.push(0, termLen);
+    while (bb.bits.length % 8 !== 0) bb.bits.push(0);
+
+    var dataBytes = [];
+    for (var p = 0; p < bb.bits.length; p += 8) {
+      var byte = 0;
+      for (var k = 0; k < 8; k++) byte = (byte << 1) | bb.bits[p + k];
+      dataBytes.push(byte);
+    }
+    var padSeq = [0xec, 0x11], pi = 0;
+    while (dataBytes.length < dataTotal) { dataBytes.push(padSeq[pi % 2]); pi++; }
+
+    var group1Blocks = blocks - (dataTotal % blocks);
+    var group1Size = Math.floor(dataTotal / blocks);
+    var group2Size = group1Size + 1;
+
+    var dataBlocks = [], idx = 0;
+    for (var b = 0; b < blocks; b++) {
+      var size = b < group1Blocks ? group1Size : group2Size;
+      dataBlocks.push(dataBytes.slice(idx, idx + size));
+      idx += size;
+    }
+    var ecBlocks = dataBlocks.map(function (blk) { return rsRemainder(blk, ecPerBlock); });
+
+    var maxDataLen = group2Size, interleavedData = [];
+    for (var col = 0; col < maxDataLen; col++) {
+      for (var bi = 0; bi < blocks; bi++) if (col < dataBlocks[bi].length) interleavedData.push(dataBlocks[bi][col]);
+    }
+    var interleavedEc = [];
+    for (var col2 = 0; col2 < ecPerBlock; col2++) {
+      for (var bi2 = 0; bi2 < blocks; bi2++) interleavedEc.push(ecBlocks[bi2][col2]);
+    }
+    return interleavedData.concat(interleavedEc);
+  }
+
+  function polyRemainder(dataBits, divisorBits) {
+    var bits = dataBits.slice();
+    while (bits.length > 0 && bits[0] === 0) bits.shift();
+    while (bits.length >= divisorBits.length) {
+      var pad = divisorBits.concat(new Array(bits.length - divisorBits.length).fill(0));
+      for (var i = 0; i < bits.length; i++) bits[i] ^= pad[i];
+      while (bits.length > 0 && bits[0] === 0) bits.shift();
+    }
+    while (bits.length < divisorBits.length - 1) bits.unshift(0);
+    return bits;
+  }
+  var FORMAT_DIVISOR = [1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1];
+  var FORMAT_MASK = [1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0];
+  var VERSION_DIVISOR = [1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1];
+  var LEVEL_BITS = { L: [0, 1], M: [0, 0], Q: [1, 1], H: [1, 0] };
+
+  function formatInfoBits(level, maskId) {
+    var data = LEVEL_BITS[level].concat([(maskId >> 2) & 1, (maskId >> 1) & 1, maskId & 1]);
+    var rem = polyRemainder(data.concat(new Array(10).fill(0)), FORMAT_DIVISOR);
+    var full = data.concat(rem), out = [];
+    for (var i = 0; i < 15; i++) out.push(full[i] ^ FORMAT_MASK[i]);
+    return out;
+  }
+  function versionInfoBits(version) {
+    var data = [];
+    for (var i = 5; i >= 0; i--) data.push((version >> i) & 1);
+    var rem = polyRemainder(data.concat(new Array(12).fill(0)), VERSION_DIVISOR);
+    return data.concat(rem);
+  }
+
+  var MASK_FNS = [
+    function (r, c) { return (r + c) % 2 === 0; },
+    function (r, c) { return r % 2 === 0; },
+    function (r, c) { return c % 3 === 0; },
+    function (r, c) { return (r + c) % 3 === 0; },
+    function (r, c) { return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0; },
+    function (r, c) { return ((r * c) % 2) + ((r * c) % 3) === 0; },
+    function (r, c) { return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0; },
+    function (r, c) { return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0; }
+  ];
+
+  function Matrix(version) {
+    this.version = version;
+    this.size = version * 4 + 17;
+    this.dark = []; this.reserved = [];
+    for (var i = 0; i < this.size; i++) {
+      this.dark.push(new Array(this.size).fill(false));
+      this.reserved.push(new Array(this.size).fill(false));
+    }
+  }
+  Matrix.prototype.set = function (r, c, val, reserved) {
+    if (r < 0 || c < 0 || r >= this.size || c >= this.size) return;
+    this.dark[r][c] = !!val;
+    if (reserved) this.reserved[r][c] = true;
+  };
+  Matrix.prototype.drawFinder = function (baseR, baseC) {
+    for (var r = -1; r <= 7; r++) {
+      for (var c = -1; c <= 7; c++) {
+        var rr = baseR + r, cc = baseC + c;
+        if (rr < 0 || cc < 0 || rr >= this.size || cc >= this.size) continue;
+        var val;
+        if (r < 0 || r > 6 || c < 0 || c > 6) val = false;
+        else if (r === 0 || r === 6 || c === 0 || c === 6) val = true;
+        else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) val = true;
+        else val = false;
+        this.set(rr, cc, val, true);
+      }
+    }
+  };
+  Matrix.prototype.drawTiming = function () {
+    for (var i = 8; i < this.size - 8; i++) {
+      var val = i % 2 === 0;
+      if (!this.reserved[6][i]) this.set(6, i, val, true);
+      if (!this.reserved[i][6]) this.set(i, 6, val, true);
+    }
+  };
+  Matrix.prototype.drawAlignment = function () {
+    var tracks = alignmentTracks(this.version);
+    if (tracks.length === 0) return;
+    var first = tracks[0], last = tracks[tracks.length - 1];
+    for (var i = 0; i < tracks.length; i++) {
+      for (var j = 0; j < tracks.length; j++) {
+        var r = tracks[i], c = tracks[j];
+        if ((r === first && c === first) || (r === first && c === last) || (r === last && c === first)) continue;
+        for (var dr = -2; dr <= 2; dr++) {
+          for (var dc = -2; dc <= 2; dc++) {
+            this.set(r + dr, c + dc, (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)), true);
+          }
+        }
+      }
+    }
+  };
+  Matrix.prototype.reserveFormatAreas = function () {
+    var s = this.size;
+    for (var i = 0; i <= 8; i++) { this.reserved[8][i] = true; this.reserved[i][8] = true; }
+    for (var k = 0; k < 8; k++) { this.reserved[8][s - 1 - k] = true; this.reserved[s - 1 - k][8] = true; }
+    this.set(s - 8, 8, true, true);
+  };
+  Matrix.prototype.reserveVersionAreas = function () {
+    if (this.version < 7) return;
+    var s = this.size;
+    for (var r = 0; r < 6; r++) {
+      for (var c = 0; c < 3; c++) { this.reserved[r][s - 11 + c] = true; this.reserved[s - 11 + c][r] = true; }
+    }
+  };
+  Matrix.prototype.placeData = function (codewordBytes) {
+    var bits = [];
+    for (var i = 0; i < codewordBytes.length; i++) for (var b = 7; b >= 0; b--) bits.push((codewordBytes[i] >> b) & 1);
+    var s = this.size, bitIndex = 0, col = s - 1, dirUp = true;
+    while (col > 0) {
+      if (col === 6) col--;
+      var row = dirUp ? s - 1 : 0;
+      for (;;) {
+        for (var cOff = 0; cOff < 2; cOff++) {
+          var curCol = col - cOff;
+          if (!this.reserved[row][curCol]) {
+            this.dark[row][curCol] = !!(bitIndex < bits.length ? bits[bitIndex] : 0);
+            bitIndex++;
+          }
+        }
+        if (dirUp) { if (row === 0) break; row--; } else { if (row === s - 1) break; row++; }
+      }
+      dirUp = !dirUp; col -= 2;
+    }
+  };
+  Matrix.prototype.applyMask = function (maskId) {
+    var fn = MASK_FNS[maskId];
+    for (var r = 0; r < this.size; r++) for (var c = 0; c < this.size; c++) {
+      if (!this.reserved[r][c] && fn(r, c)) this.dark[r][c] = !this.dark[r][c];
+    }
+  };
+  Matrix.prototype.penalty = function () {
+    var s = this.size, total = 0, r, c;
+    for (r = 0; r < s; r++) {
+      var runLen = 1;
+      for (c = 1; c < s; c++) {
+        if (this.dark[r][c] === this.dark[r][c - 1]) runLen++;
+        else { if (runLen >= 5) total += 3 + (runLen - 5); runLen = 1; }
+      }
+      if (runLen >= 5) total += 3 + (runLen - 5);
+    }
+    for (c = 0; c < s; c++) {
+      var runLenC = 1;
+      for (r = 1; r < s; r++) {
+        if (this.dark[r][c] === this.dark[r - 1][c]) runLenC++;
+        else { if (runLenC >= 5) total += 3 + (runLenC - 5); runLenC = 1; }
+      }
+      if (runLenC >= 5) total += 3 + (runLenC - 5);
+    }
+    for (r = 0; r < s - 1; r++) for (c = 0; c < s - 1; c++) {
+      var v = this.dark[r][c];
+      if (this.dark[r][c + 1] === v && this.dark[r + 1][c] === v && this.dark[r + 1][c + 1] === v) total += 3;
+    }
+    var patA = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    var patB = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    function matches(arr, start, pat) {
+      for (var i = 0; i < pat.length; i++) if (arr[start + i] !== pat[i]) return false;
+      return true;
+    }
+    for (r = 0; r < s; r++) {
+      var rowArr = this.dark[r].map(function (v) { return v ? 1 : 0; });
+      for (c = 0; c + 11 <= s; c++) if (matches(rowArr, c, patA) || matches(rowArr, c, patB)) total += 40;
+    }
+    for (c = 0; c < s; c++) {
+      var colArr = [];
+      for (r = 0; r < s; r++) colArr.push(this.dark[r][c] ? 1 : 0);
+      for (r = 0; r + 11 <= s; r++) if (matches(colArr, r, patA) || matches(colArr, r, patB)) total += 40;
+    }
+    var darkCount = 0;
+    for (r = 0; r < s; r++) for (c = 0; c < s; c++) if (this.dark[r][c]) darkCount++;
+    var percent = (darkCount * 100) / (s * s);
+    var prev = Math.floor(percent / 5) * 5, next = prev + 5;
+    total += Math.min(Math.abs(prev - 50) / 5, Math.abs(next - 50) / 5) * 10;
+    return total;
+  };
+  Matrix.prototype.placeFormatInfo = function (level, maskId) {
+    var bits = formatInfoBits(level, maskId), s = this.size;
+    var col1Positions = [0, 1, 2, 3, 4, 5, 7, 8];
+    for (var i = 0; i < col1Positions.length; i++) this.set(8, col1Positions[i], bits[i], true);
+    var row1Positions = [7, 5, 4, 3, 2, 1, 0];
+    for (var j = 0; j < row1Positions.length; j++) this.set(row1Positions[j], 8, bits[8 + j], true);
+    for (var k = 0; k < 8; k++) this.set(8, s - 1 - k, bits[k], true);
+    for (var m = 0; m < 7; m++) this.set(s - 1 - m, 8, bits[8 + m], true);
+  };
+  Matrix.prototype.placeVersionInfo = function () {
+    if (this.version < 7) return;
+    var bits = versionInfoBits(this.version), s = this.size;
+    for (var i = 0; i < 18; i++) {
+      var r = Math.floor(i / 3), c = i % 3;
+      this.set(r, s - 11 + c, bits[17 - i], true);
+      this.set(s - 11 + c, r, bits[17 - i], true);
+    }
+  };
+
+  function encode(text, opts) {
+    opts = opts || {};
+    var minLevel = opts.errorCorrectionLevel || "M";
+    var bytes = utf8Bytes(String(text));
+    var choice = chooseVersion(bytes.length, minLevel);
+    if (!choice) throw new Error("El contenido es demasiado largo para un código QR.");
+    var version = choice.version, level = choice.level;
+    var codewords = buildCodewords(bytes, version, level);
+
+    var best = null;
+    for (var maskId = 0; maskId < 8; maskId++) {
+      var m = new Matrix(version);
+      m.drawFinder(0, 0);
+      m.drawFinder(0, m.size - 7);
+      m.drawFinder(m.size - 7, 0);
+      m.drawTiming();
+      m.drawAlignment();
+      m.reserveFormatAreas();
+      m.reserveVersionAreas();
+      m.placeData(codewords);
+      m.applyMask(maskId);
+      var p = m.penalty();
+      if (!best || p < best.penalty) best = { matrix: m, penalty: p, maskId: maskId };
+    }
+    best.matrix.placeFormatInfo(level, best.maskId);
+    best.matrix.placeVersionInfo();
+    return { matrix: best.matrix, version: version, level: level, maskId: best.maskId };
+  }
+
+  // Dibuja el QR en un <canvas>. Firma compatible con la antigua librería CDN:
+  // LocalQR.toCanvas(canvas, texto, {width, margin, errorCorrectionLevel}, callback)
+  function toCanvas(canvas, text, opts, callback) {
+    opts = opts || {};
+    try {
+      var result = encode(text, opts);
+      var matrix = result.matrix;
+      var quiet = opts.margin != null ? opts.margin : 4;
+      var totalModules = matrix.size + quiet * 2;
+      var targetWidth = opts.width || 220;
+      var moduleSize = Math.max(1, Math.round(targetWidth / totalModules));
+      var pixelSize = moduleSize * totalModules;
+
+      canvas.width = pixelSize;
+      canvas.height = pixelSize;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, pixelSize, pixelSize);
+      ctx.fillStyle = "#000000";
+      for (var r = 0; r < matrix.size; r++) {
+        for (var c = 0; c < matrix.size; c++) {
+          if (matrix.dark[r][c]) {
+            ctx.fillRect((c + quiet) * moduleSize, (r + quiet) * moduleSize, moduleSize, moduleSize);
+          }
+        }
+      }
+      if (typeof callback === "function") callback(null, canvas);
+    } catch (err) {
+      if (typeof callback === "function") callback(err);
+      else throw err;
+    }
+  }
+
+  global.LocalQR = { encode: encode, toCanvas: toCanvas };
+})(window);
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- STORAGE ---------------- */
+  var DEFAULT_SETTINGS = { schoolName:"Institución Educativa", entryTime:"07:00", tolerance:15 };
+
+  function loadStudents(){ try{ return JSON.parse(localStorage.getItem("asis_students")) || []; }catch(e){ return []; } }
+  function saveStudents(v){ localStorage.setItem("asis_students", JSON.stringify(v)); }
+  function loadRecords(){ try{ return JSON.parse(localStorage.getItem("asis_records")) || []; }catch(e){ return []; } }
+  function saveRecords(v){ localStorage.setItem("asis_records", JSON.stringify(v)); }
+  function loadSettings(){ try{ var s = JSON.parse(localStorage.getItem("asis_settings")); return s || Object.assign({}, DEFAULT_SETTINGS); }catch(e){ return Object.assign({}, DEFAULT_SETTINGS); } }
+  function saveSettings(v){ localStorage.setItem("asis_settings", JSON.stringify(v)); }
+
+  var STATUSES = ["Asistencia","Tardanza","Falta","Falta Justificada","Tardanza Justificada"];
+  var GRADES = ["1°","2°","3°","4°","5°"];
+  var SECTIONS = ["A","B","C","D"];
+
+  function badgeClass(status){
+    if(!status) return "badge-Sinregistrar";
+    return "badge-" + status.replace(/\s+/g,"");
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  }
+  function pad(n){ return n < 10 ? "0"+n : ""+n; }
+  function nowTimeStr(){
+    var d = new Date();
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function fmtDateLabel(dstr){
+    var parts = dstr.split("-");
+    var d = new Date(parts[0], parts[1]-1, parts[2]);
+    return d.toLocaleDateString("es-PE", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+  }
+  function uid(prefix){
+    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+  }
+  function escCsv(val){
+    val = String(val === undefined || val === null ? "" : val);
+    if(/[",\n]/.test(val)){ val = '"' + val.replace(/"/g,'""') + '"'; }
+    return val;
+  }
+  function toast(msg, type){
+    var c = document.getElementById("toast-container");
+    var t = document.createElement("div");
+    t.className = "toast" + (type ? " " + type : "");
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(function(){ t.style.opacity="0"; t.style.transition="opacity .3s"; setTimeout(function(){ c.removeChild(t); }, 300); }, 2600);
+  }
+
+  /* ---------------- NAVIGATION ---------------- */
+  var TITLES = {
+    dashboard:"Panel General", students:"Estudiantes", attendance:"Registrar Asistencia",
+    qr:"Escanear QR", reports:"Reportes", settings:"Configuración"
+  };
+  document.querySelectorAll(".nav-item").forEach(function(item){
+    item.addEventListener("click", function(){
+      var view = item.getAttribute("data-view");
+      var prevView = document.querySelector(".view.active");
+      if(prevView && prevView.id === "view-qr" && view !== "qr"){ stopScanner(); }
+      document.querySelectorAll(".nav-item").forEach(function(i){ i.classList.remove("active"); });
+      item.classList.add("active");
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+      document.getElementById("view-" + view).classList.add("active");
+      document.getElementById("pageTitle").textContent = TITLES[view];
+      if(view === "dashboard") renderDashboard();
+      if(view === "students") renderStudents();
+      if(view === "qr") { renderQrLog(); populateCameraList(); document.getElementById("qrInput").focus(); }
+      if(view === "reports") runReport();
+      if(view === "settings") loadSettingsForm();
+    });
+  });
+
+  /* ---------------- CLOCK ---------------- */
+  function tickClock(){
+    var d = new Date();
+    document.getElementById("clockTime").textContent = pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+    document.getElementById("clockDate").textContent = d.toLocaleDateString("es-PE",{weekday:"short",year:"numeric",month:"short",day:"numeric"});
+  }
+  setInterval(tickClock, 1000);
+  tickClock();
+
+  /* ---------------- STUDENTS ---------------- */
+  var editingStudentId = null;
+
+  function genCode(){
+    var grade = document.getElementById("stGrade").value;
+    var section = document.getElementById("stSection").value;
+    var gnum = grade.replace("°","");
+    var students = loadStudents();
+    var count = students.filter(function(s){ return s.grade === grade && s.section === section; }).length + 1;
+    return gnum + section + "-" + pad(count) + (count > 99 ? "" : "");
+  }
+  document.getElementById("btnGenCode").addEventListener("click", function(){
+    document.getElementById("stCode").value = genCode();
+  });
+
+  document.getElementById("btnSaveStudent").addEventListener("click", function(){
+    var name = document.getElementById("stName").value.trim();
+    var code = document.getElementById("stCode").value.trim();
+    var grade = document.getElementById("stGrade").value;
+    var section = document.getElementById("stSection").value;
+    if(!name){ toast("Ingresa el nombre del estudiante", "err"); return; }
+    if(!code){ code = genCode(); }
+    var students = loadStudents();
+    var dup = students.find(function(s){ return s.code.toLowerCase() === code.toLowerCase() && s.id !== editingStudentId; });
+    if(dup){ toast("Ese código ya está en uso por " + dup.name, "err"); return; }
+
+    if(editingStudentId){
+      var idx = students.findIndex(function(s){ return s.id === editingStudentId; });
+      if(idx > -1){
+        students[idx].name = name; students[idx].code = code; students[idx].grade = grade; students[idx].section = section;
+      }
+      toast("Estudiante actualizado", "ok");
+      editingStudentId = null;
+      document.getElementById("cancelEditWrap").style.display = "none";
+      document.getElementById("studentFormTitle").textContent = "Agregar estudiante";
+      document.getElementById("btnSaveStudent").textContent = "Guardar estudiante";
+    } else {
+      students.push({ id: uid("st"), code: code, name: name, grade: grade, section: section, active: true, createdAt: Date.now() });
+      toast("Estudiante agregado", "ok");
+    }
+    saveStudents(students);
+    document.getElementById("stName").value = "";
+    document.getElementById("stCode").value = "";
+    renderStudents();
+  });
+
+  document.getElementById("btnCancelEdit").addEventListener("click", function(){
+    editingStudentId = null;
+    document.getElementById("stName").value = "";
+    document.getElementById("stCode").value = "";
+    document.getElementById("cancelEditWrap").style.display = "none";
+    document.getElementById("studentFormTitle").textContent = "Agregar estudiante";
+    document.getElementById("btnSaveStudent").textContent = "Guardar estudiante";
+  });
+
+  function editStudent(id){
+    var s = loadStudents().find(function(x){ return x.id === id; });
+    if(!s) return;
+    editingStudentId = id;
+    document.getElementById("stName").value = s.name;
+    document.getElementById("stCode").value = s.code;
+    document.getElementById("stGrade").value = s.grade;
+    document.getElementById("stSection").value = s.section;
+    document.getElementById("cancelEditWrap").style.display = "";
+    document.getElementById("studentFormTitle").textContent = "Editar estudiante";
+    document.getElementById("btnSaveStudent").textContent = "Actualizar estudiante";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function toggleActive(id){
+    var students = loadStudents();
+    var s = students.find(function(x){ return x.id === id; });
+    if(!s) return;
+    s.active = !s.active;
+    saveStudents(students);
+    renderStudents();
+  }
+
+  function deleteStudent(id){
+    var students = loadStudents();
+    var s = students.find(function(x){ return x.id === id; });
+    if(!s) return;
+    if(!confirm("¿Eliminar a " + s.name + "? También se eliminarán sus registros de asistencia.")) return;
+    students = students.filter(function(x){ return x.id !== id; });
+    var records = loadRecords().filter(function(r){ return r.studentId !== id; });
+    saveStudents(students);
+    saveRecords(records);
+    toast("Estudiante eliminado", "ok");
+    renderStudents();
+  }
+
+  function renderStudents(){
+    var students = loadStudents();
+    var q = (document.getElementById("stSearch").value || "").toLowerCase().trim();
+    var fg = document.getElementById("stFilterGrade").value;
+    var fs = document.getElementById("stFilterSection").value;
+    var filtered = students.filter(function(s){
+      if(fg && s.grade !== fg) return false;
+      if(fs && s.section !== fs) return false;
+      if(q && s.name.toLowerCase().indexOf(q) === -1 && s.code.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    filtered.sort(function(a,b){ return a.grade === b.grade ? (a.section === b.section ? a.name.localeCompare(b.name) : a.section.localeCompare(b.section)) : a.grade.localeCompare(b.grade); });
+
+    var tbody = document.getElementById("studentsTable");
+    if(filtered.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No hay estudiantes que coincidan con el filtro.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(function(s){
+      return "<tr>" +
+        "<td><code class='tag'>" + escHtml(s.code) + "</code></td>" +
+        "<td>" + escHtml(s.name) + "</td>" +
+        "<td>" + escHtml(s.grade) + "</td>" +
+        "<td>" + escHtml(s.section) + "</td>" +
+        "<td>" + (s.active ? "<span class='badge badge-Asistencia'>Activo</span>" : "<span class='badge badge-Falta'>Inactivo</span>") + "</td>" +
+        "<td><div class='inline-actions'>" +
+          "<button class='btn btn-sm btn-gold' data-act='qr' data-id='" + s.id + "'>QR</button>" +
+          "<button class='btn btn-sm btn-ghost' data-act='edit' data-id='" + s.id + "'>Editar</button>" +
+          "<button class='btn btn-sm btn-ghost' data-act='toggle' data-id='" + s.id + "'>" + (s.active ? "Desactivar" : "Activar") + "</button>" +
+          "<button class='btn btn-sm btn-danger' data-act='delete' data-id='" + s.id + "'>Eliminar</button>" +
+        "</div></td>" +
+      "</tr>";
+    }).join("");
+
+    tbody.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-id");
+        var act = btn.getAttribute("data-act");
+        if(act === "qr") openQrModal(id);
+        if(act === "edit") editStudent(id);
+        if(act === "toggle") toggleActive(id);
+        if(act === "delete") deleteStudent(id);
+      });
+    });
+  }
+  function escHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
+  document.getElementById("stSearch").addEventListener("input", renderStudents);
+  document.getElementById("stFilterGrade").addEventListener("change", renderStudents);
+  document.getElementById("stFilterSection").addEventListener("change", renderStudents);
+
+  /* ---------------- REGISTRO MANUAL ---------------- */
+  document.getElementById("attDate").value = todayStr();
+
+  document.getElementById("btnLoadAtt").addEventListener("click", function(){
+    var date = document.getElementById("attDate").value || todayStr();
+    var grade = document.getElementById("attGrade").value;
+    var section = document.getElementById("attSection").value;
+    var students = loadStudents().filter(function(s){ return s.grade === grade && s.section === section && s.active; });
+    var records = loadRecords();
+    var tbody = document.getElementById("attTable");
+    document.getElementById("attListCard").style.display = "";
+    document.getElementById("attListTitle").textContent = grade + " \"" + section + "\" — " + fmtDateLabel(date);
+
+    if(students.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No hay estudiantes activos en este grado y sección.</td></tr>';
+      return;
+    }
+    students.sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+    tbody.innerHTML = students.map(function(s){
+      var rec = records.find(function(r){ return r.studentId === s.id && r.date === date; });
+      var status = rec ? rec.status : "";
+      var time = rec ? rec.time : "";
+      var opts = ["<option value=''>Sin registrar</option>"].concat(STATUSES.map(function(st){
+        return "<option value='" + st + "'" + (status === st ? " selected" : "") + ">" + st + "</option>";
+      })).join("");
+      return "<tr data-student='" + s.id + "'>" +
+        "<td><code class='tag'>" + escHtml(s.code) + "</code></td>" +
+        "<td>" + escHtml(s.name) + "</td>" +
+        "<td><input type='time' class='att-time' value='" + time + "' style='width:110px;'></td>" +
+        "<td><select class='status-select att-status'>" + opts + "</select></td>" +
+      "</tr>";
+    }).join("");
+  });
+
+  document.getElementById("btnMarkAllPresent").addEventListener("click", function(){
+    var now = nowTimeStr();
+    document.querySelectorAll("#attTable tr").forEach(function(tr){
+      var sel = tr.querySelector(".att-status");
+      var t = tr.querySelector(".att-time");
+      if(sel){ sel.value = "Asistencia"; }
+      if(t && !t.value){ t.value = now; }
+    });
+  });
+  document.getElementById("btnMarkAllAbsent").addEventListener("click", function(){
+    document.querySelectorAll("#attTable tr").forEach(function(tr){
+      var sel = tr.querySelector(".att-status");
+      if(sel){ sel.value = "Falta"; }
+    });
+  });
+
+  document.getElementById("btnSaveAtt").addEventListener("click", function(){
+    var date = document.getElementById("attDate").value || todayStr();
+    var records = loadRecords();
+    var count = 0;
+    document.querySelectorAll("#attTable tr[data-student]").forEach(function(tr){
+      var studentId = tr.getAttribute("data-student");
+      var status = tr.querySelector(".att-status").value;
+      var time = tr.querySelector(".att-time").value;
+      if(!status) return;
+      var idx = records.findIndex(function(r){ return r.studentId === studentId && r.date === date; });
+      var rec = { id: idx > -1 ? records[idx].id : uid("rec"), studentId: studentId, date: date, time: time || nowTimeStr(), status: status, method: "Manual" };
+      if(idx > -1){ records[idx] = rec; } else { records.push(rec); }
+      count++;
+    });
+    saveRecords(records);
+    toast(count + " registro(s) guardado(s)", "ok");
+  });
+
+  /* ---------------- QR: REGISTRO DE ASISTENCIA ---------------- */
+  // Cada estudiante tiene un código único (s.code, ej. "1A-001"). Ese mismo
+  // código es lo que se codifica dentro de su QR personal (ver sección
+  // "QR: GENERACIÓN DE CREDENCIALES"). Así, escanear el QR, escribir el
+  // código a mano o usar un lector USB terminan en la misma función de
+  // registro, sin duplicar lógica.
+  function computeQrStatus(){
+    var settings = loadSettings();
+    var now = new Date();
+    var nowMin = now.getHours()*60 + now.getMinutes();
+    var parts = (settings.entryTime || "07:00").split(":");
+    var entryMin = parseInt(parts[0],10)*60 + parseInt(parts[1],10);
+    var tolerance = parseInt(settings.tolerance,10) || 0;
+    if(nowMin <= entryMin + tolerance) return "Asistencia";
+    return "Tardanza";
+  }
+
+  function updateQrLabels(){
+    var s = loadSettings();
+    document.getElementById("qrEntryTimeLabel").textContent = s.entryTime;
+    document.getElementById("qrToleranceLabel").textContent = s.tolerance;
+  }
+
+  function flashScan(text, cls){
+    var el = document.getElementById("scanFlash");
+    el.textContent = text;
+    el.className = "scan-flash show " + cls;
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+  }
+
+  // Evita procesar el mismo código dos veces seguidas: una cámara en vivo
+  // puede leer el mismo QR en varios fotogramas consecutivos.
+  var lastScanCode = null;
+  var lastScanTime = 0;
+
+  function processScanCode(rawCode){
+    var code = (rawCode || "").trim();
+    if(!code) return;
+    var now = Date.now();
+    if(code === lastScanCode && (now - lastScanTime) < 4000){ return; }
+    lastScanCode = code;
+    lastScanTime = now;
+
+    var students = loadStudents();
+    var student = students.find(function(s){ return s.code.toLowerCase() === code.toLowerCase(); });
+    if(!student){
+      flashScan("Código no reconocido: " + code, "flash-err");
+      toast("Estudiante no encontrado", "err");
+      return;
+    }
+    if(!student.active){
+      flashScan(student.name + " está inactivo(a)", "flash-err");
+      return;
+    }
+    var date = todayStr();
+    var records = loadRecords();
+    var existing = records.find(function(r){ return r.studentId === student.id && r.date === date; });
+    if(existing){
+      flashScan(student.name + " ya registrado hoy a las " + existing.time + " — " + existing.status, "flash-warn");
+      renderQrLog();
+      return;
+    }
+    var status = computeQrStatus();
+    var time = nowTimeStr();
+    records.push({ id: uid("rec"), studentId: student.id, date: date, time: time, status: status, method: "QR" });
+    saveRecords(records);
+    flashScan(student.name + " · " + status + " · " + time, status === "Asistencia" ? "flash-ok" : "flash-warn");
+    renderQrLog();
+  }
+
+  document.getElementById("qrInput").addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
+    var code = this.value.trim();
+    this.value = "";
+    processScanCode(code);
+  });
+
+  /* ---------------- QR: CÁMARA Y LECTURA DE IMAGEN (html5-qrcode) ---------------- */
+  var html5QrCode = null;
+  var cameraActive = false;
+
+  function populateCameraList(){
+    var select = document.getElementById("qrCameraSelect");
+    if(typeof Html5Qrcode === "undefined"){
+      select.innerHTML = "<option value=''>Lector de QR no disponible (sin conexión a internet)</option>";
+      return;
+    }
+    Html5Qrcode.getCameras().then(function(devices){
+      if(!devices || devices.length === 0){
+        select.innerHTML = "<option value=''>No se detectaron cámaras</option>";
+        return;
+      }
+      select.innerHTML = devices.map(function(d, i){
+        return "<option value='" + d.id + "'>" + escHtml(d.label || ("Cámara " + (i+1))) + "</option>";
+      }).join("");
+      var back = devices.find(function(d){ return /back|trasera|rear|environment/i.test(d.label || ""); });
+      if(back){ select.value = back.id; }
+    }).catch(function(){
+      select.innerHTML = "<option value=''>Sin permiso de cámara</option>";
+    });
+  }
+
+  function startScanner(){
+    if(typeof Html5Qrcode === "undefined"){
+      toast("No se pudo cargar el lector de QR (revisa tu conexión a internet)", "err");
+      return;
+    }
+    if(cameraActive) return;
+    var cameraId = document.getElementById("qrCameraSelect").value;
+    if(!html5QrCode){ html5QrCode = new Html5Qrcode("qrReaderRegion"); }
+    var config = { fps: 10, qrbox: { width: 160, height: 160 } };
+    var target = cameraId ? cameraId : { facingMode: "environment" };
+    html5QrCode.start(target, config, function(decodedText){
+      processScanCode(decodedText);
+    }, function(){ /* fallos de lectura frame a frame: se ignoran, son normales */ })
+    .then(function(){
+      cameraActive = true;
+      document.getElementById("qrIdleIcon").style.display = "none";
+      document.getElementById("qrReaderRegion").style.display = "block";
+      document.getElementById("btnStartScan").disabled = true;
+      document.getElementById("btnStopScan").disabled = false;
+    }).catch(function(){
+      toast("No se pudo acceder a la cámara (permiso denegado o no disponible)", "err");
+      flashScan("Error de cámara: revisa los permisos del navegador", "flash-err");
+    });
+  }
+
+  function stopScanner(){
+    if(!html5QrCode || !cameraActive) return;
+    html5QrCode.stop().then(function(){
+      html5QrCode.clear();
+      cameraActive = false;
+      document.getElementById("qrIdleIcon").style.display = "";
+      document.getElementById("qrReaderRegion").style.display = "none";
+      document.getElementById("btnStartScan").disabled = false;
+      document.getElementById("btnStopScan").disabled = true;
+    }).catch(function(){ /* noop */ });
+  }
+
+  document.getElementById("btnStartScan").addEventListener("click", startScanner);
+  document.getElementById("btnStopScan").addEventListener("click", stopScanner);
+
+  document.getElementById("qrFileInput").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    if(typeof Html5Qrcode === "undefined"){
+      toast("No se pudo cargar el lector de QR", "err");
+      e.target.value = "";
+      return;
+    }
+    var fileScanner = new Html5Qrcode("qrFileReaderRegion");
+    fileScanner.scanFile(file, true).then(function(decodedText){
+      processScanCode(decodedText);
+      fileScanner.clear();
+    }).catch(function(){
+      toast("No se pudo leer un código QR en esa imagen", "err");
+      flashScan("La imagen no contiene un QR legible", "flash-err");
+      fileScanner.clear();
+    });
+    e.target.value = "";
+  });
+
+  /* ---------------- QR: GENERACIÓN DE CREDENCIALES ---------------- */
+  function studentQrPayload(student){
+    // El QR codifica el código único del estudiante (texto plano), el
+    // mismo valor que ya usan el campo manual y los registros guardados.
+    // Esto lo hace 100% compatible con cualquier lector de QR estándar.
+    return student.code;
+  }
+
+  // El generador de QR (LocalQR) está embebido en esta misma página: no depende
+  // de ninguna librería externa ni de conexión a internet, así que la generación
+  // es instantánea y funciona siempre, incluso sin red.
+  function openQrModal(id){
+    var student = loadStudents().find(function(s){ return s.id === id; });
+    if(!student){ toast("Estudiante no encontrado", "err"); return; }
+    document.getElementById("qrModalName").textContent = student.name;
+    document.getElementById("qrModalCode").textContent = "Código: " + student.code + " · " + student.grade + " \"" + student.section + "\"";
+    var canvas = document.getElementById("qrModalCanvas");
+    LocalQR.toCanvas(canvas, studentQrPayload(student), { width: 220, margin: 2 }, function(err){
+      if(err){ toast("No se pudo generar el QR", "err"); }
+    });
+    canvas.dataset.filename = "QR_" + student.code + ".png";
+    document.getElementById("qrModalOverlay").style.display = "flex";
+  }
+
+  document.getElementById("btnCloseQrModal").addEventListener("click", function(){
+    document.getElementById("qrModalOverlay").style.display = "none";
+  });
+  document.getElementById("qrModalOverlay").addEventListener("click", function(e){
+    if(e.target === this) this.style.display = "none";
+  });
+  document.getElementById("btnDownloadQr").addEventListener("click", function(){
+    var canvas = document.getElementById("qrModalCanvas");
+    var a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = canvas.dataset.filename || "qr.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+  document.getElementById("btnPrintQr").addEventListener("click", function(){
+    var dataUrl = document.getElementById("qrModalCanvas").toDataURL("image/png");
+    var name = document.getElementById("qrModalName").textContent;
+    var code = document.getElementById("qrModalCode").textContent;
+    var w = window.open("", "_blank");
+    w.document.write("<html><head><title>QR - " + name + "</title></head><body style='text-align:center;font-family:sans-serif;padding:40px;'>" +
+      "<img src='" + dataUrl + "' style='width:260px;height:260px;'><h3>" + name + "</h3><p>" + code + "</p>" +
+      "<script>window.onload=function(){window.print();};<\/script></body></html>");
+    w.document.close();
+  });
+
+  function printAllQrCodes(){
+    var students = loadStudents().filter(function(s){ return s.active; });
+    if(students.length === 0){ toast("No hay estudiantes activos para imprimir", "err"); return; }
+    var w = window.open("", "_blank");
+    w.document.write("<html><head><title>Credenciales QR</title><style>" +
+      "body{font-family:sans-serif;} .grid{display:flex;flex-wrap:wrap;gap:16px;}" +
+      ".card{width:200px;border:1px solid #ccc;border-radius:8px;padding:12px;text-align:center;page-break-inside:avoid;}" +
+      ".card img{width:160px;height:160px;} .card h4{margin:8px 0 2px;font-size:13px;} .card p{margin:0;font-size:11px;color:#555;}" +
+      "</style></head><body><div class='grid' id='grid'></div></body></html>");
+    w.document.close();
+    var grid = w.document.getElementById("grid");
+    students.forEach(function(s){
+      var tmp = document.createElement("canvas");
+      LocalQR.toCanvas(tmp, studentQrPayload(s), { width: 160, margin: 1 }, function(err){
+        var div = w.document.createElement("div");
+        div.className = "card";
+        div.innerHTML = "<img src='" + (err ? "" : tmp.toDataURL("image/png")) + "'>" +
+          "<h4>" + escHtml(s.name) + "</h4><p>" + escHtml(s.code) + " · " + escHtml(s.grade) + " \"" + escHtml(s.section) + "\"</p>";
+        grid.appendChild(div);
+      });
+    });
+    setTimeout(function(){ w.print(); }, 300);
+  }
+  document.getElementById("btnPrintAllQr").addEventListener("click", printAllQrCodes);
+
+  function renderQrLog(){
+    updateQrLabels();
+    var date = todayStr();
+    var records = loadRecords().filter(function(r){ return r.date === date && r.method === "QR"; });
+    records.sort(function(a,b){ return b.time.localeCompare(a.time); });
+    var students = loadStudents();
+    var tbody = document.getElementById("qrLogTable");
+    if(records.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Aún no hay escaneos registrados hoy.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = records.map(function(r){
+      var s = students.find(function(x){ return x.id === r.studentId; }) || { code:"?", name:"(eliminado)", grade:"-" };
+      return "<tr><td>" + r.time + "</td><td><code class='tag'>" + escHtml(s.code) + "</code></td><td>" + escHtml(s.name) + "</td><td>" + escHtml(s.grade) + "</td><td><span class='badge " + badgeClass(r.status) + "'>" + r.status + "</span></td></tr>";
+    }).join("");
+  }
+
+  /* ---------------- DASHBOARD ---------------- */
+  function renderDashboard(){
+    var date = todayStr();
+    document.getElementById("dashDateLabel").textContent = fmtDateLabel(date);
+    var students = loadStudents().filter(function(s){ return s.active; });
+    var records = loadRecords().filter(function(r){ return r.date === date; });
+
+    var counts = { "Asistencia":0, "Tardanza":0, "Falta":0, "Falta Justificada":0, "Tardanza Justificada":0 };
+    records.forEach(function(r){ if(counts[r.status] !== undefined) counts[r.status]++; });
+    var registered = records.length;
+    var totalStudents = students.length;
+    var presentish = counts["Asistencia"] + counts["Tardanza"] + counts["Falta Justificada"] + counts["Tardanza Justificada"];
+    var rate = totalStudents ? Math.round((presentish / totalStudents) * 100) : 0;
+
+    var statsHtml =
+      statCard("Estudiantes activos", totalStudents, "") +
+      statCard("Asistencias", counts["Asistencia"], "accent-success") +
+      statCard("Tardanzas", counts["Tardanza"], "accent-warning") +
+      statCard("Faltas", counts["Falta"], "accent-danger") +
+      statCard("Justificadas", counts["Falta Justificada"] + counts["Tardanza Justificada"], "accent-gold") +
+      statCard("Tasa de asistencia", rate + "%", "accent-success");
+    document.getElementById("dashStats").innerHTML = statsHtml;
+
+    // breakdown by grade/section
+    var rows = [];
+    GRADES.forEach(function(g){
+      SECTIONS.forEach(function(sec){
+        var groupStudents = students.filter(function(s){ return s.grade === g && s.section === sec; });
+        if(groupStudents.length === 0) return;
+        var groupRecs = records.filter(function(r){ return groupStudents.some(function(s){ return s.id === r.studentId; }); });
+        var pres = groupRecs.filter(function(r){ return r.status === "Asistencia" || r.status === "Tardanza" || r.status.indexOf("Justificada") > -1; }).length;
+        var pct = groupStudents.length ? Math.round((pres/groupStudents.length)*100) : 0;
+        rows.push({ label: g + " \"" + sec + "\"", pct: pct, count: groupStudents.length });
+      });
+    });
+    var bd = document.getElementById("dashBreakdown");
+    if(rows.length === 0){
+      bd.innerHTML = "<p class='muted'>Agrega estudiantes para ver el desglose por sección.</p>";
+    } else {
+      bd.innerHTML = rows.map(function(r){
+        return "<div class='bar-row'><div class='bar-label'>" + r.label + " (" + r.count + ")</div><div class='bar-track'><div class='bar-fill' style='width:" + r.pct + "%;'></div></div><div class='bar-value'>" + r.pct + "%</div></div>";
+      }).join("");
+    }
+
+    // recent records
+    var recent = loadRecords().slice().sort(function(a,b){
+      if(a.date !== b.date) return b.date.localeCompare(a.date);
+      return b.time.localeCompare(a.time);
+    }).slice(0, 10);
+    var allStudents = loadStudents();
+    var recTbody = document.getElementById("dashRecent");
+    if(recent.length === 0){
+      recTbody.innerHTML = '<tr class="empty-row"><td colspan="5">Todavía no hay registros de asistencia.</td></tr>';
+    } else {
+      recTbody.innerHTML = recent.map(function(r){
+        var s = allStudents.find(function(x){ return x.id === r.studentId; }) || { name:"(eliminado)", grade:"-" };
+        return "<tr><td>" + r.date + " " + r.time + "</td><td>" + escHtml(s.name) + "</td><td>" + escHtml(s.grade) + "</td><td><span class='badge " + badgeClass(r.status) + "'>" + r.status + "</span></td><td>" + r.method + "</td></tr>";
+      }).join("");
+    }
+  }
+  function statCard(label, value, accentClass){
+    return "<div class='stat-card " + accentClass + "'><div class='label'>" + label + "</div><div class='value'>" + value + "</div></div>";
+  }
+
+  /* ---------------- REPORTES ---------------- */
+  var lastReportRows = [];
+
+  document.getElementById("repFrom").value = todayStr();
+  document.getElementById("repTo").value = todayStr();
+
+  document.getElementById("btnRunReport").addEventListener("click", runReport);
+
+  function runReport(){
+    var from = document.getElementById("repFrom").value || "0000-01-01";
+    var to = document.getElementById("repTo").value || "9999-12-31";
+    var grade = document.getElementById("repGrade").value;
+    var section = document.getElementById("repSection").value;
+    var status = document.getElementById("repStatus").value;
+    var q = (document.getElementById("repSearch").value || "").toLowerCase().trim();
+
+    var students = loadStudents();
+    var records = loadRecords().filter(function(r){ return r.date >= from && r.date <= to; });
+
+    var rows = records.map(function(r){
+      var s = students.find(function(x){ return x.id === r.studentId; });
+      return { rec: r, student: s };
+    }).filter(function(row){
+      if(!row.student) return false;
+      if(grade && row.student.grade !== grade) return false;
+      if(section && row.student.section !== section) return false;
+      if(status && row.rec.status !== status) return false;
+      if(q && row.student.name.toLowerCase().indexOf(q) === -1 && row.student.code.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    rows.sort(function(a,b){
+      if(a.rec.date !== b.rec.date) return a.rec.date.localeCompare(b.rec.date);
+      return a.rec.time.localeCompare(b.rec.time);
+    });
+
+    lastReportRows = rows;
+
+    var counts = { "Asistencia":0, "Tardanza":0, "Falta":0, "Falta Justificada":0, "Tardanza Justificada":0 };
+    rows.forEach(function(row){ if(counts[row.rec.status] !== undefined) counts[row.rec.status]++; });
+    document.getElementById("repStats").innerHTML =
+      statCard("Total registros", rows.length, "") +
+      statCard("Asistencias", counts["Asistencia"], "accent-success") +
+      statCard("Tardanzas", counts["Tardanza"], "accent-warning") +
+      statCard("Faltas", counts["Falta"], "accent-danger") +
+      statCard("Justificadas", counts["Falta Justificada"] + counts["Tardanza Justificada"], "accent-gold");
+
+    document.getElementById("repCount").textContent = rows.length + " resultado(s)";
+    var tbody = document.getElementById("repTable");
+    if(rows.length === 0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No se encontraron registros con estos filtros.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function(row){
+      return "<tr><td>" + row.rec.date + "</td><td>" + row.rec.time + "</td><td><code class='tag'>" + escHtml(row.student.code) + "</code></td><td>" + escHtml(row.student.name) + "</td><td>" + escHtml(row.student.grade) + "</td><td>" + escHtml(row.student.section) + "</td><td><span class='badge " + badgeClass(row.rec.status) + "'>" + row.rec.status + "</span></td><td>" + row.rec.method + "</td></tr>";
+    }).join("");
+  }
+
+  document.getElementById("btnExportCsv").addEventListener("click", function(){
+    if(lastReportRows.length === 0){ toast("No hay datos para exportar. Genera un reporte primero.", "err"); return; }
+    var header = ["Fecha","Hora","Codigo","Nombre","Grado","Seccion","Estado","Metodo"];
+    var lines = [header.map(escCsv).join(",")];
+    lastReportRows.forEach(function(row){
+      lines.push([row.rec.date, row.rec.time, row.student.code, row.student.name, row.student.grade, row.student.section, row.rec.status, row.rec.method].map(escCsv).join(","));
+    });
+    var csv = "\uFEFF" + lines.join("\r\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "asistencia_" + document.getElementById("repFrom").value + "_a_" + document.getElementById("repTo").value + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("CSV exportado", "ok");
+  });
+
+  /* ---------------- CONFIGURACIÓN ---------------- */
+  function loadSettingsForm(){
+    var s = loadSettings();
+    document.getElementById("cfgSchoolName").value = s.schoolName;
+    document.getElementById("cfgEntryTime").value = s.entryTime;
+    document.getElementById("cfgTolerance").value = s.tolerance;
+  }
+  document.getElementById("btnSaveSettings").addEventListener("click", function(){
+    var s = {
+      schoolName: document.getElementById("cfgSchoolName").value.trim() || DEFAULT_SETTINGS.schoolName,
+      entryTime: document.getElementById("cfgEntryTime").value || DEFAULT_SETTINGS.entryTime,
+      tolerance: parseInt(document.getElementById("cfgTolerance").value, 10) || 0
+    };
+    saveSettings(s);
+    applySchoolName();
+    updateQrLabels();
+    toast("Configuración guardada", "ok");
+  });
+
+  function applySchoolName(){
+    var s = loadSettings();
+    document.getElementById("brandSchoolName").textContent = s.schoolName;
+    document.getElementById("topSchoolName").textContent = s.schoolName;
+  }
+
+  document.getElementById("btnBackup").addEventListener("click", function(){
+    var data = { students: loadStudents(), records: loadRecords(), settings: loadSettings(), exportedAt: new Date().toISOString() };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "respaldo_asistencia_" + todayStr() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("Respaldo descargado", "ok");
+  });
+
+  document.getElementById("fileRestore").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        var data = JSON.parse(ev.target.result);
+        if(!data.students || !data.records){ throw new Error("Formato inválido"); }
+        if(!confirm("Esto reemplazará los datos actuales con los del respaldo. ¿Continuar?")) return;
+        saveStudents(data.students || []);
+        saveRecords(data.records || []);
+        saveSettings(data.settings || DEFAULT_SETTINGS);
+        applySchoolName();
+        toast("Respaldo restaurado correctamente", "ok");
+        renderStudents(); renderDashboard(); loadSettingsForm();
+      }catch(err){
+        toast("Archivo de respaldo inválido", "err");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btnClearAll").addEventListener("click", function(){
+    if(!confirm("Esto eliminará TODOS los estudiantes y registros de asistencia de forma permanente. ¿Deseas continuar?")) return;
+    if(!confirm("Confirma nuevamente: se borrarán todos los datos guardados. ¿Proceder?")) return;
+    localStorage.removeItem("asis_students");
+    localStorage.removeItem("asis_records");
+    toast("Todos los datos fueron eliminados", "ok");
+    renderStudents(); renderDashboard();
+  });
+
+  /* ---------------- INIT ---------------- */
+  function seedIfEmpty(){
+    if(loadStudents().length > 0) return;
+    var demo = [
+      { name:"Aguilar Torres, Valeria", grade:"1°", section:"A" },
+      { name:"Bravo Chávez, Mateo", grade:"1°", section:"A" },
+      { name:"Cárdenas Ruiz, Luana", grade:"1°", section:"B" },
+      { name:"Delgado Paredes, Fabricio", grade:"2°", section:"A" },
+      { name:"Espinoza Vega, Camila", grade:"2°", section:"B" },
+      { name:"Flores Núñez, Diego", grade:"3°", section:"A" },
+      { name:"Gutiérrez Mora, Rafaella", grade:"3°", section:"C" },
+      { name:"Huamán Salas, Joaquín", grade:"4°", section:"A" },
+      { name:"Ibarra Campos, Milagros", grade:"4°", section:"D" },
+      { name:"Jiménez Rojas, Sebastián", grade:"5°", section:"A" }
+    ];
+    var students = demo.map(function(d, i){
+      var gnum = d.grade.replace("°","");
+      return { id: uid("st"), code: gnum + d.section + "-" + pad(i+1), name: d.name, grade: d.grade, section: d.section, active: true, createdAt: Date.now() };
+    });
+    saveStudents(students);
+  }
+
+  seedIfEmpty();
+  applySchoolName();
+  renderDashboard();
+  renderStudents();
+  updateQrLabels();
+
+})();
+</script>
+</body>
+</html>
